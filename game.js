@@ -882,6 +882,7 @@ function applyLang() {
   const T = TT(); document.documentElement.lang = S.lang
   document.querySelectorAll('[data-t]').forEach(el => { const v = T[el.dataset.t]; if (typeof v === 'string') el.innerHTML = v })
   $('#langTxt').textContent = S.lang === 'ja' ? 'EN' : 'JA'
+  $('#bX').setAttribute('aria-label', S.lang === 'ja' ? 'Xでポスト' : 'Post on X')
   $('#bHome').setAttribute('aria-label', S.lang === 'ja' ? 'タイトルへ' : 'Title')
   $('#fanTxt').textContent = T.f_fan
   for (const id of FIDS) { const b = $('#f_' + id); b.querySelector('.fn').textContent = T['f_' + id]; b.querySelector('.fp').textContent = FT[id].pts + T.ptsU }
