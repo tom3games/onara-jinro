@@ -884,7 +884,6 @@ function applyLang() {
   $('#bHow').setAttribute('aria-label', T.how)
   $('#langTxt').textContent = S.lang === 'ja' ? 'EN' : 'JA'
   $('#bX').setAttribute('aria-label', S.lang === 'ja' ? 'Xでポスト' : 'Post on X')
-  $('#bHome').setAttribute('aria-label', S.lang === 'ja' ? 'タイトルへ' : 'Title')
   $('#fanTxt').textContent = T.f_fan
   for (const id of FIDS) { const b = $('#f_' + id); b.querySelector('.fn').textContent = T['f_' + id]; b.querySelector('.fp').textContent = FT[id].pts + T.ptsU }
   for (const k of ['feign', 'blame', 'rage', 'confess']) { const b = $('#c_' + k); b.querySelector('.cn').textContent = T.ch[k]; b.querySelector('.cs').textContent = T.chSub[k] }
@@ -1622,7 +1621,6 @@ $('#bStart').addEventListener('click', startRun)
 $('#bHow').addEventListener('click', () => { Snd.init(); Snd.sfx('tap'); show('vHow') })
 $('#bHowBack').addEventListener('click', () => { Snd.sfx('tap'); show('vTitle') })
 $('#bAgain').addEventListener('click', startRun)
-$('#bHome').addEventListener('click', toTitle)
 $('#bX').addEventListener('click', openX)
 $('#bLang').addEventListener('click', () => { S.lang = S.lang === 'ja' ? 'en' : 'ja'; store.set('fw.lang', S.lang); applyLang(); Snd.sfx('tap') })
 $('#bMute').addEventListener('click', () => { Snd.init(); Snd.setMute(!Snd.muted); syncMute() })
