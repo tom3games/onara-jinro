@@ -20,7 +20,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='26' width='56' height='30' rx='6' fill='%23b8232f' stroke='%231b1620' stroke-width='4'/%3E%3Ccircle cx='32' cy='18' r='12' fill='%23f4c7a1' stroke='%231b1620' stroke-width='4'/%3E%3Ccircle cx='50' cy='14' r='8' fill='%23b9d27a' stroke='%231b1620' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@700;900&family=Gothic+A1:wght@700;900&display=swap" rel="stylesheet">
 <style>
 [hidden]{display:none!important}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -42,6 +42,10 @@ button{font-family:inherit;color:inherit;font-size:inherit;-webkit-user-select:n
 .btn.yel{background:var(--yel)}
 .btn.ghost{background:rgba(27,22,32,.72);color:var(--paper);border-color:rgba(255,248,236,.55);box-shadow:none;font-size:16px;min-height:48px}
 .row{display:flex;gap:10px;width:100%}.row>.btn{flex:1;min-width:0}
+:root:lang(ko){--disp:'Gothic A1','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+:lang(ko) body{font-family:'Gothic A1','Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;line-break:auto}
+html[lang=ko] :is(.vt,.ono,.banner,.verdict,.rank,.rNum,.logo .main,.logo .en,.panel h2,.step .num,.stChip b,.fb .fp,.stRow div b){font-family:var(--disp);font-weight:900}
+html[lang=ko] .stChip b small{font-family:var(--disp)}
 #corner{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:40;display:flex;gap:8px}
 #corner button{height:40px;min-width:44px;padding:0 10px;border-radius:12px;border:2px solid rgba(255,248,236,.5);background:rgba(27,22,32,.7);font-weight:900;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 #bHome{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:40;width:44px;height:40px;padding:0;border-radius:12px;border:2px solid rgba(255,248,236,.5);background:rgba(27,22,32,.7);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -191,7 +195,7 @@ html[lang=ja] .rank{font-family:"Zen Maru Gothic",var(--disp);font-weight:900}
 <div id="fx"></div>
 
 <div id="corner">
-  <button id="bLang" type="button" aria-label="Language"><span id="langTxt">EN</span></button>
+  <button id="bLang" type="button" aria-label="Language">JA</button>
   <button id="bMute" type="button" aria-label="Sound">
     <svg id="icOn" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
     <svg id="icOff" viewBox="0 0 24 24" hidden><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
@@ -276,8 +280,10 @@ html[lang=ja] .rank{font-family:"Zen Maru Gothic",var(--disp);font-weight:900}
   },6000);
 })();
 </script>
-<script src="data.js?v=6"></script>
-<script type="module" src="game.js?v=11"></script>
-<script src="support.js?v=7" data-ja="みかん" data-en="a tangerine"></script>
+<script src="data.js?v=7"></script>
+<script src="ko.js?v=1"></script>
+<script src="lmenu.js?v=1"></script>
+<script type="module" src="game.js?v=12"></script>
+<script src="support.js?v=8" data-ja="みかん" data-en="a tangerine" data-ko="귤"></script>
 </body>
 </html>

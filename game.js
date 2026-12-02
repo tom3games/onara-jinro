@@ -16,7 +16,7 @@ const FIDS = D.farts.map(f => f.id)
 
 // ---------- 状態
 const S = {
-  lang: store.get('fw.lang') || ((navigator.language || 'ja').toLowerCase().startsWith('ja') ? 'ja' : 'en'),
+  lang: (() => { const q = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2), sv = store.get('fw.lang'); return ['ja', 'en', 'ko'].includes(q) ? q : ['ja', 'en', 'ko'].includes(sv) ? sv : (n => n.startsWith('ja') ? 'ja' : n.startsWith('ko') ? 'ko' : 'en')((navigator.language || 'ja').toLowerCase()) })(),
   mode: 'title', ph: '', t: 0, time: 0, seed: (Date.now() & 0xffffff) || 1, rand: null,
   round: 0, lives: 3, score: 0, pend: 0, smell: 0, cd: 0, zawa: false,
   evs: [], farts: [], cpuPlan: [], gz: [], gzT: [], E: null, sniffer: 1, meetQ: [], votes: [], culprit: -1, outcome: '',
@@ -26,6 +26,7 @@ S.rand = mulberry(S.seed)
 const R = () => S.rand()
 const pick = a => a[Math.floor(R() * a.length) % a.length]
 const TT = () => D.T[S.lang]
+const L3 = (ja, en, ko) => ({ ja, en, ko })[S.lang]
 const nameOf = (i, call) => i === YOU && call ? TT().youCall : D.ppl[D.seats[i]][S.lang]
 const sharp = () => clamp(0.22 + 0.13 * (S.round - 1), 0, 1)
 
@@ -876,20 +877,22 @@ function updateConfetti(dt) {
 }
 
 // ---------- 画面
+let LM
 const views = ['vTitle', 'vHow', 'vPlay', 'vResult']
-function show(id) { for (const v of views) $('#' + v).hidden = v !== id }
+function show(id) { for (const v of views) $('#' + v).hidden = v !== id; { const lb = $('#bLang'); lb.hidden = id === 'vPlay'; if (lb.hidden && LM) LM.open(false) } }   // 言語ボタンは遊び中は隠す（地球つきで幅が広がり、上の表示に重なるため）
 function applyLang() {
   const T = TT(); document.documentElement.lang = S.lang
   document.querySelectorAll('[data-t]').forEach(el => { const v = T[el.dataset.t]; if (typeof v === 'string') el.innerHTML = v })
   $('#bHow').setAttribute('aria-label', T.how)
-  $('#langTxt').textContent = S.lang === 'ja' ? 'EN' : 'JA'
-  $('#bX').setAttribute('aria-label', S.lang === 'ja' ? 'Xでポスト' : 'Post on X')
+  LM.refresh()
+  $('#bX').setAttribute('aria-label', L3('Xでポスト', 'Post on X', 'X에 올리기'))
   $('#fanTxt').textContent = T.f_fan
   for (const id of FIDS) { const b = $('#f_' + id); b.querySelector('.fn').textContent = T['f_' + id]; b.querySelector('.fp').textContent = FT[id].pts + T.ptsU }
   for (const k of ['feign', 'blame', 'rage', 'confess']) { const b = $('#c_' + k); b.querySelector('.cn').textContent = T.ch[k]; b.querySelector('.cs').textContent = T.chSub[k] }
   document.querySelectorAll('#pickRow [data-i]').forEach(b => { b.textContent = nameOf(+b.dataset.i) })
   $('#howSteps').innerHTML = ['how1', 'how2', 'howFan', 'how3'].map((k, i) => `<div class="step"><span class="num">${i + 1}</span><span>${T[k]}</span></div>`).join('')
-  document.title = S.lang === 'ja' ? 'おなら人狼 | FART WOLF' : 'FART WOLF | おなら人狼'
+  document.title = L3('おなら人狼 | FART WOLF', 'FART WOLF | おなら人狼', '방귀 마피아 | FART WOLF')
+  if (S.lang === 'ko') document.fonts.load('900 30px "Gothic A1"', '가').catch(() => {})
   if (S.result) fillResult()
   updateHud(true)
 }
@@ -1003,10 +1006,10 @@ function doFart(i, id) {
   if (i === YOU) {
     S.pend += f.pts; S.stats.farts++; S.cd = D.cd
     Snd.fart(id, how)
-    const word = { suka: S.lang === 'ja' ? 'すぅ…' : 'pssst...', pu: S.lang === 'ja' ? 'ぷっ' : 'pfft', bubo: S.lang === 'ja' ? 'ブボボボッ！！' : 'BRAAAP!!' }[id]
+    const word = { suka: L3('すぅ…', 'pssst...', '스으…'), pu: L3('ぷっ', 'pfft', '뿡'), bubo: L3('ブボボボッ！！', 'BRAAAP!!', '뿌부부북!!') }[id]
     // かき消せた時は「かき消した！」だけ（鐘などの擬音と合わせて文字を2つまでにする）
     if (!(mask > 0.5 && id !== 'suka')) ono(word, bp.clone().add(new THREE.Vector3(0, 0.5, 0)), audible > 0.2 ? 'ono red' : mask > 0 ? 'ono hid' : 'ono green', id === 'bubo' ? 40 : 28)
-    if (mask > 0.5 && id !== 'suka') ono(S.lang === 'ja' ? 'かき消した！' : 'Covered!', bp.clone().add(new THREE.Vector3(0, 0.95, 0)), 'ono yel', 22, 1.1)
+    if (mask > 0.5 && id !== 'suka') ono(L3('かき消した！', 'Covered!', '묻혔다!'), bp.clone().add(new THREE.Vector3(0, 0.95, 0)), 'ono yel', 22, 1.1)
     if (id === 'bubo') shake = 0.35
     store.set('fw.played', '1')
   } else {
@@ -1050,7 +1053,7 @@ function updateQuiet(dt) {
     if (!e.w && S.t >= e.tw && e.tp > e.tw) {
       e.w = 1
       if (e.type === 'sneeze') { say(e.src, T.sneezeW, 1.3); Snd.sneezeW(); PPL[e.src].tPitch = -0.3 }
-      if (e.type === 'bell') { ono(S.lang === 'ja' ? 'ゴォ…' : 'hmmm...', new THREE.Vector3(1.5, 1.45, -2), 'ono dim', 20, 0.9); Snd.bellWarn() }
+      if (e.type === 'bell') { ono(L3('ゴォ…', 'hmmm...', '둥…'), new THREE.Vector3(1.5, 1.45, -2), 'ono dim', 20, 0.9); Snd.bellWarn() }
       if (e.type === 'cat') catWalk(e)
     }
     if (!e.p && S.t >= e.tp) {
@@ -1328,10 +1331,10 @@ function verdict() {
       else S.outcome = 'tier' + tier
       if (td.carry) S.carryNext = td.carry
       if (tier === 0) { S.stats.perfect++; bank += D.bonus.perfect }
-      head = T.tier[tier] + (td.heart ? (S.lang === 'ja' ? '！ハート−1' : '! -1 heart') : '')
+      head = T.tier[tier] + (td.heart ? L3('！ハート−1', '! -1 heart', '! 하트 -1') : '')
       cls += td.heart ? ' bad' : tier === 0 ? ' good' : ' safe'
       if (!td.heart) Snd.sfx(tier === 0 ? 'fanfare' : 'safe')
-    } else if (yv > 0) { S.outcome = 'wrongYou'; head = T.R.innocent[S.round % T.R.innocent.length] + (S.lang === 'ja' ? '（ノーカウント）' : ' (no count)'); cls += ' safe' }
+    } else if (yv > 0) { S.outcome = 'wrongYou'; head = T.R.innocent[S.round % T.R.innocent.length] + L3('（ノーカウント）', ' (no count)', ' (카운트 안 함)'); cls += ' safe' }
     if (c >= 0 && c !== YOU) {
       const cF = farted(c)
       if (!cF) {
@@ -1346,14 +1349,14 @@ function verdict() {
         Snd.laugh(3); Snd.sfx('fanfare'); PPL[c].shock = 1
       } else if (!iF) { S.outcome = 'correct'; head = nameOf(c) + T.correct; Snd.sfx('stamp') }
     }
-    if (!head) { head = S.lang === 'ja' ? '迷宮入り…' : 'Case unsolved...'; cls += ' safe'; Snd.sfx('safe') }
+    if (!head) { head = L3('迷宮入り…', 'Case unsolved...', '미궁 속으로…'); cls += ' safe'; Snd.sfx('safe') }
     if (S.unan) S.stats.unan++
     if (c >= 0) S.prevCulprit = c
   }
   S.score += bank; S.pend = 0; S.lastBank = bank
   // 文字は2つまで: 犯人（＋満場一致・技の名前）と、結果の帯
   for (const f of [...FX]) if (f.cls.startsWith('vt')) killFx(f)
-  if (c >= 0) fx((S.unan ? T.unan + (S.lang === 'ja' ? 'で ' : ': ') : T.culprit + ' ') + nameOf(c) + (S.lang === 'ja' ? '！' : '!'), 'vt yel', { at: headPos(c).add(new THREE.Vector3(0, 0.5, 0)), size: 26, life: 2.9 })
+  if (c >= 0) fx((S.unan ? T.unan + L3('で ', ': ', ': ') : T.culprit + ' ') + nameOf(c) + L3('！', '!', '!'), 'vt yel', { at: headPos(c).add(new THREE.Vector3(0, 0.5, 0)), size: 26, life: 2.9 })
   fx(head + (bank ? '  +' + bank : ''), cls, { x: innerWidth / 2, y: innerHeight * (innerWidth < innerHeight ? 0.66 : 0.8), life: 2.9 })
   for (const n of PPL) n.point = -1
   if (c >= 0) for (const v of S.votes) if (v.j === c) PPL[v.c].point = c
@@ -1404,20 +1407,20 @@ function capture() {
 function drawPhoto() { const c = $('#rPhoto').getContext('2d'); if (S.photo) c.drawImage(photo, 0, 0, 256, 192); else { c.fillStyle = '#b8232f'; c.fillRect(0, 0, 256, 192) } }
 function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath() }
 function drawCard() {
-  const W = 1080, H = 1080, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'), r = S.result, T = TT(), rk = rankOf(r.score)
+  const W = 1080, H = 1080, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'), r = S.result, T = TT(), rk = rankOf(r.score), KO = S.lang === 'ko', FD = KO ? '"Gothic A1"' : '"Dela Gothic One"', FZ = KO ? 'Gothic A1' : 'Zen Maru Gothic'
   c.fillStyle = '#2a1a22'; c.fillRect(0, 0, W, H)
   c.fillStyle = '#b8232f'; c.fillRect(0, 0, W, 150)
-  c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = '72px "Dela Gothic One"'; c.fillText(S.lang === 'ja' ? 'おなら人狼' : 'FART WOLF', W / 2, 100)
+  c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `${KO ? '900 ' : ''}72px ${FD}`; c.fillText(L3('おなら人狼', 'FART WOLF', '방귀 마피아'), W / 2, 100)
   c.save(); roundRect(c, 90, 190, 900, 520, 30); c.clip(); if (S.photo) { const sh = 512 * 520 / 900; c.drawImage(photo, 0, (384 - sh) / 2, 512, sh, 90, 190, 900, 520) } else { c.fillStyle = '#5a3a2a'; c.fillRect(90, 190, 900, 520) } c.restore()
   c.lineWidth = 8; c.strokeStyle = '#fff8ec'; roundRect(c, 90, 190, 900, 520, 30); c.stroke()
-  c.fillStyle = '#ffd21f'; c.font = '150px "Dela Gothic One"'; const nw = c.measureText(r.score + '').width
-  c.font = '900 50px "Zen Maru Gothic"'; const uw = c.measureText(T.scoreU).width, x0 = W / 2 - (nw + 12 + uw) / 2
-  c.textAlign = 'left'; c.font = '150px "Dela Gothic One"'; c.fillText(r.score + '', x0, 880); c.font = '900 50px "Zen Maru Gothic"'; c.fillText(T.scoreU, x0 + nw + 12, 880); c.textAlign = 'center'
-  c.fillStyle = '#fff8ec'; c.font = '900 46px "Zen Maru Gothic"'; c.fillText(rk.t + '　' + T.roundsL + ' ' + r.rounds + T.roundsU, W / 2, 960)
-  c.fillStyle = 'rgba(255,248,236,.6)'; c.font = '900 30px "Zen Maru Gothic"'; c.fillText(T.cardFoot, W / 2, 1040)
+  c.fillStyle = '#ffd21f'; c.font = `${KO ? '900 ' : ''}150px ${FD}`; const nw = c.measureText(r.score + '').width
+  c.font = '900 50px "'+FZ+'"'; const uw = c.measureText(T.scoreU).width, x0 = W / 2 - (nw + 12 + uw) / 2
+  c.textAlign = 'left'; c.font = `${KO ? '900 ' : ''}150px ${FD}`; c.fillText(r.score + '', x0, 880); c.font = '900 50px "'+FZ+'"'; c.fillText(T.scoreU, x0 + nw + 12, 880); c.textAlign = 'center'
+  c.fillStyle = '#fff8ec'; c.font = '900 46px "'+FZ+'"'; c.fillText(rk.t + '　' + T.roundsL + ' ' + r.rounds + T.roundsU, W / 2, 960)
+  c.fillStyle = 'rgba(255,248,236,.6)'; c.font = '900 30px "'+FZ+'"'; c.fillText(T.cardFoot, W / 2, 1040)
   return cv
 }
-async function loadFonts() { if (!document.fonts || !document.fonts.load) return; await Promise.all(['72px "Dela Gothic One"', '900 40px "Zen Maru Gothic"'].map(f => document.fonts.load(f, 'おなら人狼FARTWOLF0123456789点回戦').catch(() => {}))) }
+async function loadFonts() { if (!document.fonts || !document.fonts.load) return; await Promise.all([`${KO ? '900 ' : ''}72px ${FD}`, '900 40px "'+FZ+'"'].map(f => document.fonts.load(f, 'おなら人狼FARTWOLF0123456789点回戦').catch(() => {}))) }
 async function saveCard() {
   if (!S.result) return; Snd.sfx('tap'); await loadFonts()
   const url = drawCard().toDataURL('image/png'), a = document.createElement('a'); a.href = url; a.download = 'fart-wolf.png'; document.body.appendChild(a); a.click(); a.remove()
@@ -1622,7 +1625,6 @@ $('#bHow').addEventListener('click', () => { Snd.init(); Snd.sfx('tap'); show('v
 $('#bHowBack').addEventListener('click', () => { Snd.sfx('tap'); show('vTitle') })
 $('#bAgain').addEventListener('click', startRun)
 $('#bX').addEventListener('click', openX)
-$('#bLang').addEventListener('click', () => { S.lang = S.lang === 'ja' ? 'en' : 'ja'; store.set('fw.lang', S.lang); applyLang(); Snd.sfx('tap') })
 $('#bMute').addEventListener('click', () => { Snd.init(); Snd.setMute(!Snd.muted); syncMute() })
 addEventListener('keydown', e => {
   if (e.repeat) return
@@ -1642,6 +1644,7 @@ document.addEventListener('pointerdown', () => Snd.init(), { once: true })
 })()
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight, false); frameCamera() })
 renderer.setSize(innerWidth, innerHeight, false); frameCamera()
+LM = LangMenu($('#bLang'), { langs: ['ja', 'en', 'ko'], get: () => S.lang, set: l => { S.lang = l; store.set('fw.lang', l); applyLang(); Snd.sfx('tap') } })
 applyLang(); syncMute(); show('vTitle'); Snd.setTrack('title')
 requestAnimationFrame(loop)
 
